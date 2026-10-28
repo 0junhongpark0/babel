@@ -484,6 +484,63 @@ body[data-lang-direction="ltr"] .mistake-item span {
     direction: ltr !important;
 }
 
+/* 수량 선택: 감소 / 직접 입력 / 증가 */
+.amount-stepper {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+
+.amount-stepper button {
+    flex: 0 0 44px;
+    height: 44px;
+    padding: 0;
+    border: 2px solid #dee2e6;
+    border-radius: 7px;
+    background: #fff;
+    color: var(--primary);
+    font-size: 1.4rem;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.amount-stepper button:hover {
+    border-color: var(--primary);
+}
+
+.amount-stepper input {
+    flex: 1;
+    width: 0;
+    min-width: 0;
+    height: 44px;
+    box-sizing: border-box;
+    border: 2px solid #ced4da;
+    border-radius: 7px;
+    background: #fff;
+    color: #495057;
+    text-align: center;
+    font-size: 1.1rem;
+    font-weight: bold;
+    appearance: textfield;
+    -moz-appearance: textfield;
+}
+
+.amount-stepper input::-webkit-inner-spin-button,
+.amount-stepper input::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+.amount-stepper input:focus {
+    outline: none;
+    border-color: var(--primary);
+}
+
+.amount-stepper button:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+}
     </style>
 </head>
 <body>
@@ -522,33 +579,23 @@ body[data-lang-direction="ltr"] .mistake-item span {
     <h3 style="margin-bottom: 15px;">객관식 서바이벌</h3>
 
     <div class="amount-picker">
-        <div class="amount-label">문제 수</div>
-
-        <div class="amount-options">
-            <button class="amount-chip" data-mode="mcq" data-value="10"
-                    onclick="setPresetAmount('mcq', this)">10</button>
-
-            <button class="amount-chip active" data-mode="mcq" data-value="30"
-                    onclick="setPresetAmount('mcq', this)">30</button>
-
-            <button class="amount-chip" data-mode="mcq" data-value="50"
-                    onclick="setPresetAmount('mcq', this)">50</button>
-
-            <button class="amount-chip" data-mode="mcq" data-value="100"
-                    onclick="setPresetAmount('mcq', this)">100</button>
-
-            <button class="amount-chip" data-mode="mcq" data-custom="true"
-                    onclick="showCustomAmount('mcq', this)">직접 설정</button>
+        <div class="amount-label">
+            <label for="mcq-custom-input">문제 수</label>
         </div>
 
-        <div class="custom-amount-row" id="mcq-custom-row">
+        <div class="amount-stepper">
+            <button type="button"
+                    aria-label="문제 수 5개 줄이기"
+                    onclick="adjustAmount('mcq', -1)">−</button>
+
             <input type="number"
                    id="mcq-custom-input"
-                   class="custom-amount-input"
-                   min="1"
-                   max="500"
-                   value="30">
-            <span>문</span>
+                   min="1" max="500" step="1" value="30"
+                   inputmode="numeric">
+
+            <button type="button"
+                    aria-label="문제 수 5개 늘리기"
+                    onclick="adjustAmount('mcq', 1)">+</button>
         </div>
 
         <button class="btn-start game-start" onclick="startGame('mcq')">
@@ -562,33 +609,23 @@ body[data-lang-direction="ltr"] .mistake-item span {
     <h3 style="margin-bottom: 15px;">스피드 매치</h3>
 
     <div class="amount-picker">
-        <div class="amount-label">라운드 수</div>
-
-        <div class="amount-options">
-            <button class="amount-chip" data-mode="match" data-value="1"
-                    onclick="setPresetAmount('match', this)">1</button>
-
-            <button class="amount-chip active" data-mode="match" data-value="3"
-                    onclick="setPresetAmount('match', this)">3</button>
-
-            <button class="amount-chip" data-mode="match" data-value="5"
-                    onclick="setPresetAmount('match', this)">5</button>
-
-            <button class="amount-chip" data-mode="match" data-value="7"
-                    onclick="setPresetAmount('match', this)">7</button>
-
-            <button class="amount-chip" data-mode="match" data-custom="true"
-                    onclick="showCustomAmount('match', this)">직접 설정</button>
+        <div class="amount-label">
+            <label for="match-custom-input">라운드 수</label>
         </div>
 
-        <div class="custom-amount-row" id="match-custom-row">
+        <div class="amount-stepper">
+            <button type="button"
+                    aria-label="라운드 수 1개 줄이기"
+                    onclick="adjustAmount('match', -1)">−</button>
+
             <input type="number"
                    id="match-custom-input"
-                   class="custom-amount-input"
-                   min="1"
-                   max="30"
-                   value="3">
-            <span>R</span>
+                   min="1" max="30" step="1" value="3"
+                   inputmode="numeric">
+
+            <button type="button"
+                    aria-label="라운드 수 1개 늘리기"
+                    onclick="adjustAmount('match', 1)">+</button>
         </div>
 
         <button class="btn-start game-start" onclick="startGame('match')">
@@ -602,33 +639,23 @@ body[data-lang-direction="ltr"] .mistake-item span {
     <h3 style="margin-bottom: 15px;">단어 스크램블</h3>
 
     <div class="amount-picker">
-        <div class="amount-label">문제 수</div>
-
-        <div class="amount-options">
-            <button class="amount-chip" data-mode="scramble" data-value="10"
-                    onclick="setPresetAmount('scramble', this)">10</button>
-
-            <button class="amount-chip active" data-mode="scramble" data-value="15"
-                    onclick="setPresetAmount('scramble', this)">15</button>
-
-            <button class="amount-chip" data-mode="scramble" data-value="30"
-                    onclick="setPresetAmount('scramble', this)">30</button>
-
-            <button class="amount-chip" data-mode="scramble" data-value="50"
-                    onclick="setPresetAmount('scramble', this)">50</button>
-
-            <button class="amount-chip" data-mode="scramble" data-custom="true"
-                    onclick="showCustomAmount('scramble', this)">직접 설정</button>
+        <div class="amount-label">
+            <label for="scramble-custom-input">문제 수</label>
         </div>
 
-        <div class="custom-amount-row" id="scramble-custom-row">
+        <div class="amount-stepper">
+            <button type="button"
+                    aria-label="문제 수 5개 줄이기"
+                    onclick="adjustAmount('scramble', -1)">−</button>
+
             <input type="number"
                    id="scramble-custom-input"
-                   class="custom-amount-input"
-                   min="1"
-                   max="500"
-                   value="15">
-            <span>문</span>
+                   min="1" max="500" step="1" value="15"
+                   inputmode="numeric">
+
+            <button type="button"
+                    aria-label="문제 수 5개 늘리기"
+                    onclick="adjustAmount('scramble', 1)">+</button>
         </div>
 
         <button class="btn-start game-start" onclick="startGame('scramble')">
@@ -1129,49 +1156,38 @@ function showScreen(id) {
     document.getElementById('main-header').style.display = 'none';
 }
 
-function setPresetAmount(mode, button) {
-    document
-        .querySelectorAll(`.amount-chip[data-mode="${mode}"]`)
-        .forEach(btn => btn.classList.remove('active'));
-
-    button.classList.add('active');
-
-    const customRow = document.getElementById(`${mode}-custom-row`);
-    if (customRow) customRow.classList.remove('show');
-}
-
-function showCustomAmount(mode, button) {
-    document
-        .querySelectorAll(`.amount-chip[data-mode="${mode}"]`)
-        .forEach(btn => btn.classList.remove('active'));
-
-    button.classList.add('active');
-
-    const customRow = document.getElementById(`${mode}-custom-row`);
+function adjustAmount(mode, direction) {
     const input = document.getElementById(`${mode}-custom-input`);
+    if (!input) return;
 
-    customRow.classList.add('show');
+    const step = mode === 'match' ? 1 : 5;
+    const min = Number(input.min);
+    const max = Number(input.max);
+    const value = Number(input.value);
 
-    input.focus();
-    input.select();
+    // 비어 있거나 잘못 입력된 상태에서는 기본값으로 복구합니다.
+    if (
+        input.value.trim() === '' ||
+        !Number.isInteger(value) ||
+        value < min ||
+        value > max
+    ) {
+        input.value = input.defaultValue;
+        return;
+    }
+
+    input.value = Math.min(
+        max,
+        Math.max(min, value + direction * step)
+    );
 }
 
 function getSelectedAmount(mode) {
-    const selected = document.querySelector(
-        `.amount-chip[data-mode="${mode}"].active`
-    );
+    const input = document.getElementById(`${mode}-custom-input`);
 
-    if (!selected) return null;
+    if (!input || input.value.trim() === '') return null;
 
-    let value;
-
-    if (selected.dataset.custom === 'true') {
-        const input = document.getElementById(`${mode}-custom-input`);
-        value = parseInt(input.value, 10);
-    } else {
-        value = parseInt(selected.dataset.value, 10);
-    }
-
+    const value = Number(input.value);
     const max = mode === 'match' ? 30 : 500;
 
     if (!Number.isInteger(value) || value < 1 || value > max) {
