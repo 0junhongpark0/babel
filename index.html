@@ -9,6 +9,94 @@
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;700&family=Noto+Sans+JP:wght@400;700&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
+    <script>
+// =====================================================================
+// ★ 사용자 설정 · 게임 시간 및 횟수 (시간 단위는 초)
+//   아래 숫자만 바꾸면 모든 언어에 동일하게 적용됩니다.
+// =====================================================================
+const GAME_SETTINGS = {
+    correctSeconds: 1.5,        // 객관식·스크램블 정답 표시 (발음이 없어도 동일)
+    wrongSeconds: 0.7,          // 스크램블 오답 표시
+    revealAfter: 3,             // 스크램블 정답 보기 허용 오답 횟수
+    reviewLockSeconds: 5        // 오답이 있을 때 뒤로가기 잠금 (재시험은 즉시 가능)
+};
+
+// =====================================================================
+// ★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★
+// ★ 언어 설정 / CSV 링크
+// ★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★
+//
+// 앞으로 새로운 언어를 추가하거나 CSV 링크를 바꿀 때는
+// 기본적으로 이 영역만 수정하면 됩니다.
+//
+// Ctrl + F 추천 검색어:
+//     "언어 설정"
+//     "CSV 주소"
+//
+// CSV 형식은 모든 언어가 동일해야 합니다.
+//
+//     A열 = 외국어 단어
+//     B열 = 한국어 뜻
+//     C열 = 발음 / 읽기 (선택, 생략 가능)
+//
+// 예:
+//     کتاب   | 책   | ketâb
+//     apple  | 사과 | ˈæpəl
+//     食べる | 먹다 | たべる
+//
+// 새 언어 추가 방법:
+// 기존 항목 하나를 끝의 쉼표까지 복사한 뒤
+// code / name / csvUrl / direction / font 만 수정하세요.
+//
+// direction:
+//     일반적인 언어 = "ltr"
+//     페르시아어, 아랍어 등 = "rtl"
+//
+// 버튼은 아래 배열 순서대로 자동 생성됩니다.
+// =====================================================================
+
+const LANGUAGE_CONFIG = [
+
+    {
+        code: "FA",
+        name: "페르시아어",
+
+        // ★ CSV 주소 ★
+        csvUrl: "https://docs.google.com/spreadsheets/d/e/2PACX-1vR7kygc158HJLii5s2jwGoCPNhNRyIoK0GJVM6oZUBMyfbI0FIi7lYd0XN4N6v2PYGxtq22AsBZ6yFX/pub?gid=415354578&single=true&output=csv",
+
+        direction: "rtl",
+        font: "'Vazirmatn', 'Sahel', 'Noto Sans Arabic', sans-serif"
+    },
+
+    {
+        code: "EN",
+        name: "영어",
+
+        // ★ CSV 주소 ★
+        csvUrl: "https://docs.google.com/spreadsheets/d/e/2PACX-1vR7kygc158HJLii5s2jwGoCPNhNRyIoK0GJVM6oZUBMyfbI0FIi7lYd0XN4N6v2PYGxtq22AsBZ6yFX/pub?gid=243956599&single=true&output=csv",
+
+        direction: "ltr",
+        font: "'Noto Sans KR', Arial, sans-serif"
+    },
+
+    {
+        code: "JP",
+        name: "일본어",
+
+        // ★ CSV 주소 ★
+        csvUrl: "https://docs.google.com/spreadsheets/d/e/2PACX-1vR7kygc158HJLii5s2jwGoCPNhNRyIoK0GJVM6oZUBMyfbI0FIi7lYd0XN4N6v2PYGxtq22AsBZ6yFX/pub?gid=2025117463&single=true&output=csv",
+
+        direction: "ltr",
+        font: "'Noto Sans JP', 'Noto Sans KR', sans-serif"
+    },
+
+];
+
+// =====================================================================
+// ★ 언어 설정 끝
+// =====================================================================
+    </script>
+
     <style>
         :root {
             --primary: #0b2a4a;
@@ -541,6 +629,55 @@ body[data-lang-direction="ltr"] .mistake-item span {
     outline: 2px solid var(--primary);
     outline-offset: 2px;
 }
+
+/* 게임 화면에만 적용합니다. 힌트를 열어도 보기 위치는 유지됩니다. */
+#screen-mcq .mcq-problem { margin: 0; line-height: 1.35; overflow-wrap: anywhere; }
+.feedback-slot {
+    display: flex; align-items: center; justify-content: center;
+    min-height: 48px; margin: 6px 0 22px; color: #49627c; font-size: 1.25rem;
+    text-align: center; overflow-wrap: anywhere; line-height: 1.4;
+}
+#screen-mcq .feedback-slot { height: max(48px, 2.8em); }
+#mcq-pron { max-height: 100%; overflow: auto; }
+.scramble-actions .icon-action { padding: 0; width: 46px; min-height: 44px; }
+.icon-action svg { vertical-align: middle; width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.8; }
+.study-button {
+    border: 1px solid #b8c7d6; border-radius: 8px; background: #f5f8fb;
+    min-height: 42px; padding: 8px 16px; color: var(--primary);
+    font: inherit; font-weight: bold; font-size: 1rem; cursor: pointer;
+}
+.study-button:disabled { opacity: .45; cursor: default; }
+.study-button:enabled:hover { border-color: var(--primary); background: #e9f1fa; }
+#retry-mcq, #show-answer { background: var(--primary); color: white; border-color: var(--primary); }
+#retry-mcq { margin-top: 20px; padding: 12px 25px; font-size: 1.1rem; }
+#retry-mcq:hover, #show-answer:hover { background: #163e67; }
+.mcq-btn, .match-card { min-width: 0; overflow-wrap: anywhere; }
+#mcq-buttons .mcq-btn:disabled, #scramble-board .letter-btn:disabled {
+    pointer-events: none; cursor: default; transform: none; -webkit-text-fill-color: currentColor;
+}
+#mcq-buttons .mcq-btn:disabled { opacity: 1; }
+#mcq-buttons .mcq-btn.correct, #scramble-input.correct {
+    color: #12643e; border-color: #219467; background: #ecfbf3; border-style: solid;
+}
+#mcq-buttons .mcq-btn.wrong, #match-board .match-card.wrong, #scramble-input.wrong {
+    color: #b82a32; border-color: var(--accent); background: #fff3f3;
+}
+#scramble-input.revealed { background: #e9f2fd; border-color: #537baa; border-style: solid; }
+#scramble-input { margin-bottom: 0; overflow-wrap: anywhere; text-align: center; }
+#scramble-board .letter-btn { flex: none; }
+.scramble-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 25px; }
+.mistake-item { overflow-wrap: anywhere; }
+.mistake-item .mistake-pron { color: #657383; font: 1.1rem sans-serif; }
+@media (max-width: 768px) {
+    #screen-mcq .game-header, #screen-scramble .game-header { margin-bottom: 16px; }
+    .feedback-slot { font-size: 1.05rem; margin: 4px 0 12px; }
+    .scramble-actions { gap: 6px; margin-top: 18px; }
+    .scramble-actions button { font-size: .91rem; padding: 7px 10px; }
+    #scramble-board { gap: 10px; }
+    #match-board .match-card { height: auto; min-height: 70px; }
+    #top-nav .btn-locked { padding: 8px; font-size: .95rem; }
+    #top-nav .lock-timer { margin-left: 6px; font-size: .9rem; }
+}
     </style>
 </head>
 <body>
@@ -576,7 +713,7 @@ body[data-lang-direction="ltr"] .mistake-item span {
 
 <div class="mode-card" style="cursor: default; padding: 18px 20px;">
     <i class="fas fa-tasks mode-icon" style="margin-bottom: 10px;"></i>
-    <h3 style="margin-bottom: 15px;">객관식 서바이벌</h3>
+    <h3 style="margin-bottom: 15px;">객관식</h3>
 
     <div class="amount-picker">
         <div class="amount-label">
@@ -606,7 +743,7 @@ body[data-lang-direction="ltr"] .mistake-item span {
             
 <div class="mode-card" style="cursor: default; padding: 18px 20px;">
     <i class="fas fa-clone mode-icon" style="margin-bottom: 10px;"></i>
-    <h3 style="margin-bottom: 15px;">스피드 매치</h3>
+    <h3 style="margin-bottom: 15px;">매칭</h3>
 
     <div class="amount-picker">
         <div class="amount-label">
@@ -636,7 +773,7 @@ body[data-lang-direction="ltr"] .mistake-item span {
             
 <div class="mode-card" style="cursor: default; padding: 18px 20px;">
     <i class="fas fa-font mode-icon" style="margin-bottom: 10px;"></i>
-    <h3 style="margin-bottom: 15px;">단어 스크램블</h3>
+    <h3 style="margin-bottom: 15px;">스크램블</h3>
 
     <div class="amount-picker">
         <div class="amount-label">
@@ -683,9 +820,12 @@ body[data-lang-direction="ltr"] .mistake-item span {
     <div id="screen-mcq" class="screen">
         <div class="game-header">
             <div>진행도: <span id="mcq-progress"></span></div>
-            <div>타이머: <span id="mcq-timer" style="color:var(--primary); transition: 0.3s;">00:00</span></div>
         </div>
         <div class="mcq-problem" id="mcq-prob-text"></div>
+        <div class="feedback-slot" aria-live="polite">
+            <button type="button" id="hint-button" class="study-button" hidden onclick="showHint()">힌트 보기</button>
+            <span id="mcq-pron" dir="ltr"></span>
+        </div>
         <div class="mcq-grid" id="mcq-buttons">
             <button class="mcq-btn" onclick="checkMCQ(0)"></button>
             <button class="mcq-btn" onclick="checkMCQ(1)"></button>
@@ -697,7 +837,6 @@ body[data-lang-direction="ltr"] .mistake-item span {
     <div id="screen-match" class="screen">
         <div class="game-header">
             <div>라운드: <span id="match-round" style="color:var(--primary);"></span></div>
-            <div>남은 시간: <span id="match-timer" style="color:var(--accent);"></span>초</div>
         </div>
         <div class="match-grid" id="match-board"></div>
     </div>
@@ -705,11 +844,20 @@ body[data-lang-direction="ltr"] .mistake-item span {
     <div id="screen-scramble" class="screen">
         <div class="game-header">
             <div>진행도: <span id="scramble-progress"></span></div>
-            <div>콤보: <span id="scramble-combo" style="color:#f59f00;">0</span></div>
         </div>
         <div class="scramble-mean" id="scramble-mean-text"></div>
         <div class="scramble-input-area" id="scramble-input"></div>
+        <div class="feedback-slot" id="scramble-pron" dir="ltr" aria-live="polite"></div>
         <div class="scramble-letters" id="scramble-board"></div>
+        <div class="scramble-actions">
+            <button type="button" class="study-button icon-action" aria-label="한 글자 삭제" title="한 글자 삭제" id="undo-letter" onclick="undoScramble()" disabled>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 5H8L2 12l6 7h13z M11 9l6 6m0-6-6 6"/></svg>
+            </button>
+            <button type="button" class="study-button icon-action" aria-label="전체 삭제" title="전체 삭제" id="reset-letters" onclick="resetScramble()" disabled>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/></svg>
+            </button>
+            <button type="button" class="study-button" id="show-answer" onclick="revealScramble()" hidden>정답 보기</button>
+        </div>
     </div>
 
     <div id="flashcardModal" class="modal-overlay" style="z-index: 10001;">
@@ -743,6 +891,7 @@ body[data-lang-direction="ltr"] .mistake-item span {
         <div id="res-summary" class="result-detail"></div>
 
         <div id="res-mistake-count" class="result-mistakes"></div>
+        <button id="retry-mcq" type="button" class="study-button" onclick="retryMCQ()" hidden>오답 다시 풀기</button>
     </div>
 
     <div id="mistake-area"
@@ -760,82 +909,6 @@ body[data-lang-direction="ltr"] .mistake-item span {
 </div>
 
 <script>
-// =====================================================================
-// ★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★
-// ★ 언어 설정 / CSV 링크
-// ★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★
-//
-// 앞으로 새로운 언어를 추가하거나 CSV 링크를 바꿀 때는
-// 기본적으로 이 영역만 수정하면 됩니다.
-//
-// Ctrl + F 추천 검색어:
-//     "언어 설정"
-//     "CSV 주소"
-//
-// CSV 형식은 모든 언어가 동일해야 합니다.
-//
-//     A열 = 외국어 단어
-//     B열 = 한국어 뜻
-//     C열 = 발음 / 읽기
-//
-// 예:
-//     کتاب   | 책   | ketâb
-//     食べる | 먹다 | たべる
-//     apple  | 사과 | ˈæpəl
-//
-// 새 언어 추가 방법:
-// 기존 항목 하나를 복사한 뒤
-// code / name / csvUrl / direction / font 만 수정하세요.
-//
-// direction:
-//     일반적인 언어 = "ltr"
-//     페르시아어, 아랍어 등 = "rtl"
-//
-// 버튼은 아래 배열 순서대로 자동 생성됩니다.
-// =====================================================================
-
-const LANGUAGE_CONFIG = [
-
-    {
-        code: "FA",
-        name: "페르시아어",
-
-        // ★ CSV 주소 ★
-        csvUrl: "https://docs.google.com/spreadsheets/d/e/2PACX-1vR7kygc158HJLii5s2jwGoCPNhNRyIoK0GJVM6oZUBMyfbI0FIi7lYd0XN4N6v2PYGxtq22AsBZ6yFX/pub?gid=415354578&single=true&output=csv",
-
-        direction: "rtl",
-        font: "'Vazirmatn', 'Sahel', 'Noto Sans Arabic', sans-serif"
-    },
-
-    {
-        code: "JP",
-        name: "일본어",
-
-        // ★ CSV 주소 ★
-        csvUrl: "https://docs.google.com/spreadsheets/d/e/2PACX-1vR7kygc158HJLii5s2jwGoCPNhNRyIoK0GJVM6oZUBMyfbI0FIi7lYd0XN4N6v2PYGxtq22AsBZ6yFX/pub?gid=2025117463&single=true&output=csv",
-
-        direction: "ltr",
-        font: "'Noto Sans JP', 'Noto Sans KR', sans-serif"
-    },
-
-    {
-        code: "EN",
-        name: "영어",
-
-        // ★ CSV 주소 ★
-        csvUrl: "https://docs.google.com/spreadsheets/d/e/2PACX-1vR7kygc158HJLii5s2jwGoCPNhNRyIoK0GJVM6oZUBMyfbI0FIi7lYd0XN4N6v2PYGxtq22AsBZ6yFX/pub?gid=243956599&single=true&output=csv",
-
-        direction: "ltr",
-        font: "'Noto Sans KR', Arial, sans-serif"
-    }
-
-];
-
-// =====================================================================
-// ★ 언어 설정 끝
-// =====================================================================
-
-
 // 현재 선택된 언어
 // 처음에는 아무 언어도 선택하지 않습니다.
 let currentLanguage = null;
@@ -1122,7 +1195,7 @@ async function selectLanguage(code) {
 // 최초 접속
 window.onload = function() {
 
-    // FA / JP / EN 버튼만 생성
+    // 언어 설정 순서대로 버튼 생성
     // 어떠한 언어도 자동 선택하지 않음
     renderLanguageButtons();
 
@@ -1130,23 +1203,43 @@ window.onload = function() {
     hideGlobalLoading();
 };
 
+// 현재 판과 직전 오답만 메모리에 둡니다. 단어장 원본은 변경하지 않습니다.
+const byId = id => document.getElementById(id);
 let selectedGameAmount = 0;
+let gameMode = '';
+let gameWords = [];
+let gameDeck = [];
+let mistakes = [];
+let stageTimeout = null;
+let feedbackTimeout = null;
+let lockInterval = null;
 let isResultLocked = false;
 
-let stageTimeout = null;
-let timerInterval = null;
-let startTime = 0;
-let mistakes = [];
-let gameDeck = [];
+function cancelGameDelays() {
+    clearTimeout(stageTimeout);
+    clearTimeout(feedbackTimeout);
+    stageTimeout = feedbackTimeout = null;
+    byId('main-container').classList.remove('damage-effect');
+}
 
 function goHome() {
-    if (isResultLocked) return; 
-    clearInterval(timerInterval);
-    clearTimeout(stageTimeout); // 추가: 대기열 타이머 분쇄
+    if (isResultLocked) return;
+    cancelGameDelays();
+    gameMode = '';
+    mistakes = [];
+    gameDeck = [];
+    gameWords = [];
+    retryDeck = null;
+    currentQuestion = null;
+    selectedMatchCard = null;
+    scrambleWord = null;
+    scrambleInput = [];
+    byId('mistake-list').replaceChildren();
+    byId('retry-mcq').hidden = true;
     document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-    document.getElementById('screen-home').classList.add('active');
-    document.getElementById('top-nav').style.display = 'none';
-    document.getElementById('main-header').style.display = 'block';
+    byId('screen-home').classList.add('active');
+    byId('top-nav').style.display = 'none';
+    byId('main-header').style.display = 'block';
 }
 
 function showScreen(id) {
@@ -1197,470 +1290,458 @@ function getSelectedAmount(mode) {
     return value;
 }
 
-function formatSeconds(totalSec) {
-    const min = Math.floor(totalSec / 60);
-    const sec = String(totalSec % 60).padStart(2, '0');
+// 공통 출제 도구
+function shuffled(items) {
+    const copy = [...items];
+    for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+}
 
-    return min > 0 ? `${min}분 ${sec}초` : `${totalSec}초`;
+function rememberMistake(word, toKorean = null) {
+    // 같은 단어를 여러 번 틀려도 첫 오답 방향만 저장합니다.
+    if (!mistakes.some(entry => entry.word.p === word.p)) {
+        mistakes.push({word, toKorean});
+    }
+}
+
+function triggerDamageEffect() {
+    byId('main-container').classList.add('damage-effect');
+}
+
+function clearWrongFeedback() {
+    clearTimeout(feedbackTimeout);
+    byId('main-container').classList.remove('damage-effect');
+    document.querySelectorAll('.mcq-btn.wrong, .match-card.wrong')
+        .forEach(el => el.classList.remove('wrong'));
+}
+
+function flashWrong(...elements) {
+    clearWrongFeedback();
+    triggerDamageEffect();
+    elements.forEach(el => el.classList.add('wrong'));
+    feedbackTimeout = setTimeout(clearWrongFeedback, 400);
+}
+
+// 표기와 한국어 뜻이 각각 달라야 합니다. 순서대로 뽑기 어려운 소형 단어장에서는
+// 앞서 고른 조합도 바꿔 보며 필요한 개수를 확보합니다.
+function distinctWords(pool, count, target = null) {
+    const byTerm = new Map();
+    const meanings = new Set();
+    const first = [];
+    for (const w of pool) {
+        if (target && (w.p === target.p || w.k === target.k)) continue;
+        if (!byTerm.has(w.p)) {
+            byTerm.set(w.p, []);
+            if (!meanings.has(w.k)) {
+                first.push(w);
+                meanings.add(w.k);
+                if (first.length === count) return first;
+            }
+        }
+        byTerm.get(w.p).push(w);
+    }
+    const pairs = new Map();
+    function assign(term, tried) {
+        for (const w of byTerm.get(term)) {
+            if (tried.has(w.k)) continue;
+            tried.add(w.k);
+            if (!pairs.has(w.k) || assign(pairs.get(w.k).p, tried)) {
+                pairs.set(w.k, w);
+                return true;
+            }
+        }
+        return false;
+    }
+    for (const p of byTerm.keys()) {
+        assign(p, new Set());
+        if (pairs.size === count) break;
+    }
+    return [...pairs.values()];
 }
 
 function startGame(mode) {
-    if (wordData.length < 8) {
-        alert("단어장 데이터가 부족합니다.");
-        return;
-    }
-
+    if (!currentLanguage || byId('screen-home').classList.contains('language-locked')) return;
     const amount = getSelectedAmount(mode);
-
     if (amount === null) {
-        alert(
-            mode === 'match'
-                ? "라운드 수를 1~30 사이로 입력하세요."
-                : "문제 수를 1~500 사이로 입력하세요."
-        );
+        alert(mode === 'match' ? '라운드 수를 1~30 사이로 입력하세요.' : '문제 수를 1~500 사이로 입력하세요.');
+        return;
+    }
+    const rows = wordData.filter(w => w.p && w.k);
+    if (rows.length < 8) {
+        alert('단어와 뜻이 있는 행이 8개 이상 필요합니다.');
         return;
     }
 
-    clearInterval(timerInterval);
-    clearTimeout(stageTimeout);
-
+    if (mode === 'scramble') {
+        gameWords = rows.map(prepareScramble).filter(Boolean);
+        if (gameWords.length < 5) {
+            alert('스크램블에 적합한 단어가 5개 이상 필요합니다. 공백·기호가 없는 3~10글자 단어를 확인해 주세요.');
+            return;
+        }
+    } else {
+        gameWords = rows;
+        const needed = mode === 'match' ? 8 : 4;
+        if (distinctWords(rows, needed).length < needed) {
+            alert('외국어 표기와 한국어 뜻이 서로 다른 단어가 ' + needed + '쌍 이상 필요합니다.');
+            return;
+        }
+    }
+    cancelGameDelays();
     selectedGameAmount = amount;
     mistakes = [];
-
+    gameMode = mode;
+    gameDeck = shuffled(gameWords);
     if (mode === 'mcq') startMCQ();
     else if (mode === 'match') startMatch();
     else if (mode === 'scramble') startScramble();
 }
 
-    function triggerDamageEffect() {
-        let container = document.getElementById('main-container');
-        container.classList.add('damage-effect');
-        setTimeout(() => container.classList.remove('damage-effect'), 500);
-    }
+// 1. 객관식 · 정규 시험과 오답 재시험
+let mcqStep = 0;
+let mcqTotal = 0;
+let currentQuestion = null;
+let mcqAnswered = false;
+let retryDeck = null;
+const mcqButtons = [...document.querySelectorAll('.mcq-btn')];
 
-    // ==========================================
-    // 1. 객관식 서바이벌
-    // ==========================================
-    let mcqStep = 0, mcqTotal = 30, mcqPenaltySec = 0;
-    let mcqCurrentAnsIdx = -1;
-    let currentWordObj = null;
-
-function startMCQ() {
-    mcqTotal = selectedGameAmount;
-
+function startMCQ(review = null) {
+    retryDeck = review ? shuffled(review) : null;
+    mcqTotal = retryDeck ? retryDeck.length : selectedGameAmount;
     mcqStep = 0;
-    mcqPenaltySec = 0;
-
-    gameDeck = [...wordData].sort(() => 0.5 - Math.random());
-
     showScreen('screen-mcq');
-
-    document.getElementById('mcq-timer').style.color = 'var(--primary)';
-
-    startTime = Date.now();
-
-    timerInterval = setInterval(() => {
-        const sec =
-            Math.floor((Date.now() - startTime) / 1000)
-            + mcqPenaltySec;
-
-        document.getElementById('mcq-timer').innerText =
-            `${String(Math.floor(sec / 60)).padStart(2, '0')}:` +
-            `${String(sec % 60).padStart(2, '0')}`;
-    }, 1000);
-
     nextMCQ();
 }
 
-    function nextMCQ() {
-        mcqStep++;
-        if (mcqStep > mcqTotal) return endMCQ();
-        
-        document.getElementById('mcq-progress').innerText = `${mcqStep} / ${mcqTotal}`;
-	let isFaToKo = mcqStep <= (mcqTotal / 2); 
-        
-        // --- 비중복 덱에서 정답 단어 추출 및 리필 로직 ---
-        if (gameDeck.length === 0) gameDeck = [...wordData].sort(() => 0.5 - Math.random());
-        currentWordObj = gameDeck.pop();
-        
-        let opts = [currentWordObj];
-        // 오답 선지는 정답과 겹치지 않게 전체 단어장에서 무작위로 가져옴
-        let wrongOpts = [...wordData].filter(w => w.p !== currentWordObj.p).sort(() => 0.5 - Math.random());
-        for(let i=0; i<3; i++) {
-            opts.push(wrongOpts[i % wrongOpts.length]); 
-        }
-        opts.sort(() => 0.5 - Math.random());
-        // ------------------------------------------
-
-        document.getElementById('mcq-prob-text').innerText = isFaToKo ? currentWordObj.p : currentWordObj.k;
-        document.getElementById('mcq-prob-text').style.direction = isFaToKo ? 'rtl' : 'ltr';
-
-        let btns = document.querySelectorAll('.mcq-btn');
-        btns.forEach((btn, idx) => {
-            btn.innerText = isFaToKo ? opts[idx].k : opts[idx].p;
-            btn.style.direction = isFaToKo ? 'ltr' : 'rtl';
-            if (opts[idx].p === currentWordObj.p) mcqCurrentAnsIdx = idx;
-        });
-    }
-
-    function checkMCQ(idx) {
-        let btn = document.querySelectorAll('.mcq-btn')[idx];
-        if (idx === mcqCurrentAnsIdx) {
-            nextMCQ();
-        } else {
-            mcqPenaltySec += 5;
-            triggerDamageEffect();
-            btn.classList.add('wrong');
-            setTimeout(() => btn.classList.remove('wrong'), 400);
-            if(!mistakes.find(m => m.p === currentWordObj.p)) mistakes.push(currentWordObj);
-        }
-    }
-
-function endMCQ() {
-    clearInterval(timerInterval);
-
-    const totalSec =
-        Math.floor((Date.now() - startTime) / 1000)
-        + mcqPenaltySec;
-
-    showResult(
-        '객관식 서바이벌',
-        `${mcqTotal}문제 · 소요 ${formatSeconds(totalSec)}`
-    );
+function retryMCQ() {
+    if (gameMode !== 'mcq' || !mistakes.length || !byId('screen-result').classList.contains('active')) return;
+    const previous = mistakes;
+    mistakes = [];
+    unlockResultScreen();
+    cancelGameDelays();
+    byId('retry-mcq').hidden = true;
+    byId('mistake-list').replaceChildren();
+    startMCQ(previous);
 }
 
-    // ==========================================
-    // 2. 스피드 매치
-    // ==========================================
-let matchRound = 1;
-let matchTotalRounds = 3;
-let matchTimeLeft = 30;
-let matchPairsLeft = 8;
+function nextMCQ() {
+    if (mcqStep === mcqTotal) {
+        return showResult(retryDeck ? '객관식 · 오답 재시험' : '객관식', mcqTotal + '문제');
+    }
+    mcqStep++;
+    mcqAnswered = false;
+    clearWrongFeedback();
+    const reviewQuestion = retryDeck ? retryDeck.pop() : null;
+    const toKorean = reviewQuestion ? reviewQuestion.toKorean : mcqStep <= mcqTotal / 2;
+    const pool = shuffled(gameWords);
+    let word, distractors;
+    if (reviewQuestion) {
+        word = reviewQuestion.word;
+        distractors = distinctWords(pool, 3, word);
+    } else {
+        // 중복 표기·뜻 때문에 4지선다를 만들 수 없는 행만 건너뜁니다.
+        do {
+            if (!gameDeck.length) gameDeck = shuffled(gameWords);
+            word = gameDeck.pop();
+            distractors = distinctWords(pool, 3, word);
+        } while (distractors.length < 3);
+    }
+    const choices = shuffled([word, ...distractors]);
+    currentQuestion = {word, toKorean, answer: choices.indexOf(word)};
+    byId('mcq-progress').textContent = mcqStep + ' / ' + mcqTotal;
+    byId('hint-button').hidden = true;
+    byId('mcq-pron').textContent = '';
+    const prompt = byId('mcq-prob-text');
+    prompt.textContent = toKorean ? word.p : word.k;
+    prompt.dir = toKorean ? document.body.dataset.langDirection : 'ltr';
+    mcqButtons.forEach((btn, idx) => {
+        btn.classList.remove('correct', 'wrong');
+        btn.disabled = false;
+        btn.textContent = toKorean ? choices[idx].k : choices[idx].p;
+        btn.dir = toKorean ? 'ltr' : document.body.dataset.langDirection;
+    });
+}
+
+function showHint() {
+    byId('hint-button').hidden = true;
+    const pron = currentQuestion.word.r;
+    byId('mcq-pron').textContent = pron ? '/' + pron + '/' : '';
+}
+
+function checkMCQ(idx) {
+    if (mcqAnswered || !currentQuestion || gameMode !== 'mcq') return;
+    const {word, toKorean, answer} = currentQuestion;
+    if (idx !== answer) {
+        rememberMistake(word, toKorean);
+        flashWrong(mcqButtons[idx]);
+        if (word.r && !byId('mcq-pron').textContent) byId('hint-button').hidden = false;
+        return;
+    }
+    mcqAnswered = true;
+    clearWrongFeedback();
+    mcqButtons.forEach(btn => btn.disabled = true);
+    mcqButtons[idx].classList.add('correct');
+    showHint();
+    stageTimeout = setTimeout(nextMCQ, GAME_SETTINGS.correctSeconds * 1000);
+}
+
+// 2. 매칭 · 8쌍을 모두 맞히면 다음 라운드로 이동합니다.
+let matchRound = 0;
+let matchPairsLeft = 0;
 let selectedMatchCard = null;
 
 function startMatch() {
-    matchRound = 1;
-    matchTotalRounds = selectedGameAmount;
-
-    gameDeck = [...wordData].sort(() => 0.5 - Math.random());
-
-    startTime = Date.now();
-
+    matchRound = 0;
     showScreen('screen-match');
     initMatchRound();
 }
 
-    function initMatchRound() {
-    matchTimeLeft = 30;
-        
-        matchPairsLeft = 8; // 16장 셋팅
-        selectedMatchCard = null;
-        document.getElementById('match-round').innerText = `${matchRound} / ${matchTotalRounds}`;
-	document.getElementById('match-timer').innerText = matchTimeLeft;
-        
-        // --- 비중복 덱에서 8쌍 추출 및 리필 로직 ---
-        let pool = [];
-        for(let i=0; i<8; i++) {
-            if (gameDeck.length === 0) gameDeck = [...wordData].sort(() => 0.5 - Math.random());
-            pool.push(gameDeck.pop());
-        }
-        // ----------------------------------------
+function initMatchRound() {
+    if (matchRound === selectedGameAmount) return showResult('매칭', matchRound + '라운드 완료');
+    matchRound++;
+    selectedMatchCard = null;
+    matchPairsLeft = 8;
+    byId('match-round').textContent = matchRound + ' / ' + selectedGameAmount;
 
-        let cards = [];
-        pool.forEach(w => {
-            cards.push({ text: w.p, obj: w, type: 'fa' });
-            cards.push({ text: w.k, obj: w, type: 'ko' });
-        });
-        cards.sort(() => 0.5 - Math.random());
-
-        let board = document.getElementById('match-board');
-        board.innerHTML = "";
-        cards.forEach((c, idx) => {
-            let el = document.createElement('div');
-            el.className = 'match-card';
-            el.innerText = c.text;
-            el.style.direction = c.type === 'fa' ? 'rtl' : 'ltr';
-            el.onclick = () => clickMatchCard(el, c);
-            board.appendChild(el);
-        });
-
-clearInterval(timerInterval);
-
-timerInterval = setInterval(() => {
-    matchTimeLeft--;
-    document.getElementById('match-timer').innerText = matchTimeLeft;
-
-    if (matchTimeLeft <= 0) {
-        clearInterval(timerInterval);
-
-        const totalSec =
-            Math.floor((Date.now() - startTime) / 1000);
-
-        showResult(
-            '스피드 매치',
-            `${matchRound} / ${matchTotalRounds}라운드에서 시간 초과 · 소요 ${formatSeconds(totalSec)}`
-        );
+    // 직전 라운드에서 쓰지 않은 단어를 우선합니다.
+    if (distinctWords(gameDeck, 8).length < 8) {
+        const rest = new Set(gameDeck);
+        gameDeck.push(...shuffled(gameWords.filter(w => !rest.has(w))));
     }
-}, 1000);
+    const pool = distinctWords(gameDeck, 8);
+    const used = new Set(pool);
+    gameDeck = gameDeck.filter(w => !used.has(w));
+
+    const cards = pool.flatMap(word => [
+        {word, type: 'term', text: word.p},
+        {word, type: 'ko', text: word.k}
+    ]);
+    const board = byId('match-board');
+    board.replaceChildren();
+    for (const card of shuffled(cards)) {
+        const el = document.createElement('div');
+        el.className = 'match-card';
+        el.textContent = card.text;
+        el.dir = card.type === 'term' ? document.body.dataset.langDirection : 'ltr';
+        el.onclick = () => clickMatchCard(el, card);
+        board.appendChild(el);
+    }
 }
 
-function clickMatchCard(el, cardData) {
-        if(el.classList.contains('matched') || el.classList.contains('selected')) return;
-
-        if(!selectedMatchCard) {
-            el.classList.add('selected');
-            selectedMatchCard = { el, data: cardData };
-        } else {
-            if(selectedMatchCard.data.obj.p === cardData.obj.p && selectedMatchCard.data.type !== cardData.type) {
-                el.classList.add('matched');
-                selectedMatchCard.el.classList.add('matched');
-                matchPairsLeft--;
-                selectedMatchCard = null;
-                
-if(matchPairsLeft === 0) {
-                    clearInterval(timerInterval);
-                    stageTimeout = setTimeout(() => { // 수정
-                        matchRound++;
-                        if(matchRound > matchTotalRounds) endMatch();
-                        else initMatchRound();
-                    }, 500);
-                }
-            } else {
-                triggerDamageEffect();
-                el.classList.add('wrong');
-                selectedMatchCard.el.classList.add('wrong');
-                if(!mistakes.find(m => m.p === cardData.obj.p)) mistakes.push(cardData.obj);
-                
-                let prevEl = selectedMatchCard.el;
-                selectedMatchCard = null;
-                setTimeout(() => {
-                    el.classList.remove('wrong');
-                    prevEl.classList.remove('selected', 'wrong');
-                }, 400);
-            }
-        }
+function clickMatchCard(el, card) {
+    if (el.classList.contains('matched') || el.classList.contains('selected')) return;
+    clearWrongFeedback();
+    const first = selectedMatchCard;
+    if (first) first.el.classList.remove('selected');
+    if (!first || first.card.type === card.type) {
+        selectedMatchCard = {el, card};
+        el.classList.add('selected');
+        return;
     }
-
-function endMatch() {
-    const totalSec =
-        Math.floor((Date.now() - startTime) / 1000);
-
-    showResult(
-        '스피드 매치',
-        `${matchTotalRounds}라운드 완료 · 소요 ${formatSeconds(totalSec)}`
-    );
+    selectedMatchCard = null;
+    if (first.card.word !== card.word) {
+        rememberMistake(card.type === 'term' ? card.word : first.card.word);
+        flashWrong(first.el, el);
+        return;
+    }
+    first.el.classList.add('matched');
+    el.classList.add('matched');
+    if (--matchPairsLeft === 0) stageTimeout = setTimeout(initMatchRound, 500);
 }
 
-    // ==========================================
-    // 3. 단어 스크램블
-    // ==========================================
+// 3. 스크램블 · 철자 배열을 완성한 시점에만 채점합니다.
+const segmenter = typeof Intl.Segmenter === 'function'
+    ? new Intl.Segmenter(undefined, {granularity: 'grapheme'}) : null;
 let scrambleStep = 0;
-let scrambleTotal = 15;
-let scrambleCombo = 0;
+let scrambleWord = null;
+let scrambleInput = []; // 글자가 같아도 버튼을 따로 기억해야 정확하게 되돌릴 수 있습니다.
+let wrongAttempts = 0;
+let scramblePaused = false;
 
-let scrambleTarget = "";
-let scrambleInput = "";
-
-let validScrambleData = [];
+function prepareScramble(word) {
+    const target = word.p.normalize('NFC');
+    // 공백·반공백·숫자·기호·보이지 않는 제어 문자는 출제하지 않습니다.
+    if (!/^[\p{L}\p{M}]+$/u.test(target) || /\p{Default_Ignorable_Code_Point}/u.test(target)) return null;
+    const letters = segmenter
+        ? Array.from(segmenter.segment(target), entry => entry.segment)
+        : (target.match(/\p{L}\p{M}*/gu) || []);
+    if (letters.length < 3 || letters.length > 10 || new Set(letters).size < 2) return null;
+    if (letters.join('') !== target || letters.some(c => !/^\p{L}/u.test(c))) return null;
+    return {word, letters, target};
+}
 
 function startScramble() {
-    scrambleTotal = selectedGameAmount;
-
     scrambleStep = 0;
-    scrambleCombo = 0;
-
-    validScrambleData =
-        wordData.filter(w => !w.p.includes(' ') && w.p.length <= 10);
-
-    if (validScrambleData.length < 5) {
-        validScrambleData = wordData;
-    }
-
-    gameDeck =
-        [...validScrambleData].sort(() => 0.5 - Math.random());
-
     showScreen('screen-scramble');
-
-    startTime = Date.now();
-
     nextScramble();
 }
 
-    function nextScramble() {
-        scrambleStep++;
-        if(scrambleStep > scrambleTotal) return endScramble();
-        
-        document.getElementById('scramble-progress').innerText = `${scrambleStep} / ${scrambleTotal}`;
-	document.getElementById('scramble-combo').innerText = scrambleCombo;
-        
-        // --- 비중복 덱에서 단어 추출 및 리필 로직 ---
-        if (gameDeck.length === 0) gameDeck = [...validScrambleData].sort(() => 0.5 - Math.random());
-        let wObj = gameDeck.pop();
-        // ------------------------------------------
-
-        currentWordObj = wObj;
-        scrambleTarget = wObj.p;
-        scrambleInput = "";
-        
-        document.getElementById('scramble-mean-text').innerText = wObj.k;
-        document.getElementById('scramble-input').innerText = "";
-        
-        let chars = Array.from(scrambleTarget);
-        chars.sort(() => 0.5 - Math.random());
-        
-        let board = document.getElementById('scramble-board');
-        board.innerHTML = "";
-        chars.forEach(ch => {
-            let btn = document.createElement('button');
-            btn.className = 'letter-btn';
-            btn.innerText = ch;
-            btn.onclick = () => clickScrambleLetter(btn, ch);
-            board.appendChild(btn);
-        });
+function nextScramble() {
+    if (scrambleStep === selectedGameAmount) return showResult('스크램블', scrambleStep + '문제');
+    scrambleStep++;
+    if (!gameDeck.length) gameDeck = shuffled(gameWords);
+    scrambleWord = gameDeck.pop();
+    wrongAttempts = 0;
+    scramblePaused = false;
+    scrambleInput = [];
+    byId('scramble-progress').textContent = scrambleStep + ' / ' + selectedGameAmount;
+    byId('scramble-mean-text').textContent = scrambleWord.word.k;
+    byId('scramble-pron').textContent = '';
+    byId('scramble-input').classList.remove('correct', 'wrong', 'revealed');
+    const board = byId('scramble-board');
+    board.replaceChildren();
+    const tiles = shuffled(scrambleWord.letters);
+    if (tiles.join('') === scrambleWord.target) {
+        // 같은 글자가 반복돼도 재추첨을 무한 반복하지 않습니다.
+        const other = tiles.findIndex(ch => ch !== tiles[0]);
+        [tiles[0], tiles[other]] = [tiles[other], tiles[0]];
     }
-
-    function clickScrambleLetter(btn, ch) {
-        let expectedChar = scrambleTarget[scrambleInput.length];
-        
-        if (ch === expectedChar) {
-            scrambleInput += ch;
-            btn.classList.add('used');
-            document.getElementById('scramble-input').innerText = scrambleInput;
-            
-if (scrambleInput === scrambleTarget) {
-                scrambleCombo++;
-                stageTimeout = setTimeout(nextScramble, 400); // 수정
-            }
-        } else {
-            triggerDamageEffect();
-            scrambleCombo = 0;
-            document.getElementById('scramble-combo').innerText = "0";
-            if(!mistakes.find(m => m.p === currentWordObj.p)) mistakes.push(currentWordObj);
-            
-            scrambleInput = "";
-            document.getElementById('scramble-input').innerText = "";
-            document.querySelectorAll('.letter-btn').forEach(b => b.classList.remove('used'));
-        }
+    for (const ch of tiles) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'letter-btn';
+        btn.textContent = ch;
+        btn.onclick = () => clickScrambleLetter(btn);
+        board.appendChild(btn);
     }
-
-function endScramble() {
-    const totalSec =
-        Math.floor((Date.now() - startTime) / 1000);
-
-    showResult(
-        '단어 스크램블',
-        `${scrambleTotal}문제 · 소요 ${formatSeconds(totalSec)}`
-    );
+    renderScrambleInput();
 }
 
-    // ==========================================
-    // 공통 결과창 및 오답노트
-    // ==========================================
-function showResult(modeName, summaryText) {
-    showScreen('screen-result');
-
-    document.getElementById('res-mode').innerText = modeName;
-    document.getElementById('res-summary').innerText = summaryText;
-
-    const mistakeCount = mistakes.length;
-
-    document.getElementById('res-mistake-count').innerText =
-        mistakeCount === 0
-            ? '오답 없음'
-            : `오답 ${mistakeCount}개`;
-
-    const mistArea = document.getElementById('mistake-area');
-    const mistList = document.getElementById('mistake-list');
-
-    if (mistakeCount > 0) {
-        mistArea.style.display = 'block';
-
-        const html = mistakes.map(m => {
-            const pron =
-                m.r
-                    ? `<span class="mistake-pron">/${m.r}/</span>`
-                    : '';
-
-            return `
-                <div class="mistake-item">
-                    <span>${m.p}</span>
-                    ${pron}${m.k}
-                </div>
-            `;
-        }).join('');
-
-        mistList.innerHTML = html;
-    } else {
-        mistArea.style.display = 'none';
-        mistList.innerHTML = '';
+function renderScrambleInput() {
+    byId('scramble-input').textContent = scrambleInput.map(b => b.textContent).join('');
+    const empty = scrambleInput.length === 0;
+    byId('undo-letter').disabled = scramblePaused || empty;
+    byId('reset-letters').disabled = scramblePaused || empty;
+    byId('show-answer').hidden = wrongAttempts < GAME_SETTINGS.revealAfter;
+    byId('show-answer').disabled = scramblePaused;
+    for (const tile of byId('scramble-board').children) {
+        const used = scrambleInput.includes(tile);
+        tile.classList.toggle('used', used);
+        tile.disabled = used || scramblePaused;
     }
+}
 
+function undoScramble() {
+    if (scramblePaused) return;
+    scrambleInput.pop();
+    renderScrambleInput();
+}
+
+function resetScramble() {
+    if (scramblePaused) return;
+    scrambleInput = [];
+    renderScrambleInput();
+}
+
+function clickScrambleLetter(btn) {
+    if (scramblePaused || btn.disabled) return;
+    scrambleInput.push(btn);
+    renderScrambleInput();
+    if (scrambleInput.length !== scrambleWord.letters.length) return;
+    if (byId('scramble-input').textContent === scrambleWord.target) {
+        return displayScrambleAnswer(false);
+    }
+    wrongAttempts++;
+    rememberMistake(scrambleWord.word);
+    scramblePaused = true;
+    renderScrambleInput();
+    triggerDamageEffect();
+    byId('scramble-input').classList.add('wrong');
+    stageTimeout = setTimeout(() => {
+        byId('main-container').classList.remove('damage-effect');
+        byId('scramble-input').classList.remove('wrong');
+        scramblePaused = false;
+        resetScramble();
+    }, GAME_SETTINGS.wrongSeconds * 1000);
+}
+
+function revealScramble() {
+    if (scramblePaused || wrongAttempts < GAME_SETTINGS.revealAfter) return;
+    displayScrambleAnswer(true);
+}
+
+function displayScrambleAnswer(revealed) {
+    scramblePaused = true;
+    renderScrambleInput();
+    byId('show-answer').hidden = true;
+    const {p, r} = scrambleWord.word;
+    byId('scramble-input').textContent = p;
+    byId('scramble-input').classList.add(revealed ? 'revealed' : 'correct');
+    byId('scramble-pron').textContent = r ? '/' + r + '/' : '';
+    stageTimeout = setTimeout(nextScramble, GAME_SETTINGS.correctSeconds * 1000);
+}
+
+// 4. 공통 결과 · 오답이 있으면 뒤로가기만 잠급니다.
+function showResult(modeName, summaryText) {
+    cancelGameDelays();
+    clearWrongFeedback();
+    showScreen('screen-result');
+    byId('screen-result').scrollTop = 0;
+    byId('res-mode').textContent = modeName;
+    byId('res-summary').textContent = summaryText;
+    const count = mistakes.length;
+    byId('res-mistake-count').textContent = count ? '오답 ' + count + '개' : '오답 없음';
+    const retry = byId('retry-mcq');
+    retry.hidden = !count || gameMode !== 'mcq';
+    retry.textContent = '오답 다시 풀기 (' + count + ')';
+
+    const list = byId('mistake-list');
+    list.replaceChildren();
+    byId('mistake-area').style.display = count ? 'block' : 'none';
+    byId('mistake-area').scrollTop = 0;
+    for (const {word} of mistakes) {
+        const item = document.createElement('div');
+        item.className = 'mistake-item';
+        const term = document.createElement('span');
+        term.dir = document.body.dataset.langDirection;
+        term.textContent = word.p;
+        item.appendChild(term);
+        if (word.r) {
+            const pron = document.createElement('span');
+            pron.className = 'mistake-pron';
+            pron.dir = 'ltr';
+            pron.textContent = '/' + word.r + '/';
+            item.appendChild(pron);
+        }
+        item.appendChild(document.createTextNode(word.k));
+        list.appendChild(item);
+    }
     lockResultScreen();
 }
 
+const homeButton = document.querySelector('#top-nav .btn-home');
+const homeLabel = homeButton.innerHTML;
+function unlockResultScreen() {
+    clearInterval(lockInterval);
+    lockInterval = null;
+    isResultLocked = false;
+    homeButton.disabled = false;
+    homeButton.classList.remove('btn-locked');
+    homeButton.innerHTML = homeLabel;
+    byId('lock-timer-display')?.remove();
+}
+
 function lockResultScreen() {
-    if (mistakes.length === 0) return;
-
+    unlockResultScreen();
+    if (!mistakes.length || GAME_SETTINGS.reviewLockSeconds <= 0) return;
     isResultLocked = true;
-
-    const backBtn =
-        document.querySelector('.top-nav .btn-home:first-child');
-
-    const topNav =
-        document.getElementById('top-nav');
-
-    backBtn.classList.add('btn-locked');
-
-    let timerSpan =
-        document.getElementById('lock-timer-display');
-
-    if (!timerSpan) {
-        timerSpan = document.createElement('span');
-        timerSpan.id = 'lock-timer-display';
-        timerSpan.className = 'lock-timer';
-
-        topNav.insertBefore(
-            timerSpan,
-            backBtn.nextSibling
-        );
+    homeButton.disabled = true;
+    homeButton.classList.add('btn-locked');
+    homeButton.innerHTML = '<i class="fas fa-lock"></i> 오답 확인 중...';
+    const label = document.createElement('span');
+    label.id = 'lock-timer-display';
+    label.className = 'lock-timer';
+    byId('top-nav').appendChild(label);
+    const until = Date.now() + GAME_SETTINGS.reviewLockSeconds * 1000;
+    function tick() {
+        const left = Math.ceil((until - Date.now()) / 1000);
+        if (left <= 0) return unlockResultScreen();
+        label.textContent = '(' + left + '초 후 활성화)';
     }
-
-    let timeLeft = 5;
-
-    backBtn.innerHTML =
-        `<i class="fas fa-lock"></i> 오답 확인 중...`;
-
-    timerSpan.innerText =
-        `(${timeLeft}초 후 활성화)`;
-
-    const lockInterval = setInterval(() => {
-        timeLeft--;
-
-        timerSpan.innerText =
-            `(${timeLeft}초 후 활성화)`;
-
-        if (timeLeft <= 0) {
-            clearInterval(lockInterval);
-
-            isResultLocked = false;
-
-            backBtn.classList.remove('btn-locked');
-
-            backBtn.innerHTML =
-                `<i class="fas fa-arrow-left"></i> 뒤로가기`;
-
-            timerSpan.innerText = "";
-
-            backBtn.style.transition = "0.3s";
-            backBtn.style.backgroundColor = "#e3f2fd";
-            backBtn.style.borderColor = "var(--primary)";
-
-            setTimeout(() => {
-                backBtn.style.backgroundColor = "#ffffff";
-                backBtn.style.borderColor = "#dee2e6";
-            }, 500);
-        }
-    }, 1000);
+    tick();
+    lockInterval = setInterval(tick, 250);
 }
 
     // ==========================================
